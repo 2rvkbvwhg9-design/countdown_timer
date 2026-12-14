@@ -58,7 +58,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <body>
 <div class="container">
   <h1>Shot Clock Timer</h1>
-  <div class="version">Version 1.5.0</div>
+  <div class="version">Version 1.6.0</div>
 
   <div class="setting-label">計測時間を設定</div>
   <div class="input-area">
@@ -108,10 +108,7 @@ let middleSoundPlayed = false;
 let lastCountdownSecond = null;
 let audioContext = null;
 
-// -------------------------------------
 // 入力チェック
-// -------------------------------------
-
 function validate(value) {
   if (value.trim() === "") return "秒数を入力してください";
   if (!/^\d+$/.test(value)) return "整数で入力してください";
@@ -145,10 +142,7 @@ function renderButtons() {
   input.disabled = running;
 }
 
-// -------------------------------------
 // Web Audio
-// -------------------------------------
-
 function getAudioContext() {
   const AudioContextClass =
     window.AudioContext || window.webkitAudioContext;
@@ -166,10 +160,7 @@ function getAudioContext() {
   return audioContext;
 }
 
-// -------------------------------------
 // 電子音
-// -------------------------------------
-
 function playTone(frequency, delay, durationMs, volume = 0.9) {
   const ctx = getAudioContext();
   if (!ctx) return;
@@ -195,56 +186,31 @@ function playTone(frequency, delay, durationMs, volume = 0.9) {
   oscillator.stop(endAt);
 }
 
-// -------------------------------------
 // スタート音
-// -------------------------------------
-
 function startSound() {
   playTone(880, 0, 220, 0.9);
   playTone(1175, 0.27, 280, 0.9);
 }
 
-// -------------------------------------
 // 中間通知音
-// -------------------------------------
-
 function middleSound() {
   playTone(1100, 0, 220, 0.95);
   playTone(1450, 0.28, 280, 0.95);
 }
 
-// -------------------------------------
-// 残り5秒〜1秒のカウントダウン音
-// 秒数に合わせて毎秒1回
-// -------------------------------------
-
-function countdownSound(second) {
-  // 残り5〜1秒で音の高さを少しずつ上げる
-  const frequencies = {
-    5: 700,
-    4: 780,
-    3: 860,
-    2: 940,
-    1: 1050
-  };
-
-  playTone(frequencies[second], 0, 180, 1);
+// カウントダウン音：5〜1秒すべて同じ音程
+function countdownSound() {
+  playTone(800, 0, 180, 1);
 }
 
-// -------------------------------------
 // 終了音
-// -------------------------------------
-
 function finishSound() {
   playTone(880, 0, 220, 1);
   playTone(1175, 0.28, 220, 1);
   playTone(880, 0.56, 350, 1);
 }
 
-// -------------------------------------
 // 終了処理
-// -------------------------------------
-
 function finish() {
   if (!running) return;
 
@@ -263,10 +229,7 @@ function finish() {
   renderButtons();
 }
 
-// -------------------------------------
 // タイマー更新
-// -------------------------------------
-
 function tick() {
   if (!running) return;
 
@@ -286,16 +249,15 @@ function tick() {
     message.textContent = "中間通知";
   }
 
-  // 残り5〜1秒の音
+  // 残り5〜1秒のカウントダウン音
   if (remaining <= 5 && remaining >= 1) {
     if (remaining !== lastCountdownSecond) {
       lastCountdownSecond = remaining;
-      countdownSound(remaining);
+      countdownSound();
       message.textContent = "残り " + remaining + " 秒";
     }
   }
 
-  // 0秒で終了
   if (left <= 0) {
     finish();
     return;
@@ -304,10 +266,7 @@ function tick() {
   raf = requestAnimationFrame(tick);
 }
 
-// -------------------------------------
 // スタート
-// -------------------------------------
-
 function start() {
   if (running) return;
 
@@ -344,10 +303,7 @@ function start() {
   raf = requestAnimationFrame(tick);
 }
 
-// -------------------------------------
 // ストップ
-// -------------------------------------
-
 function stop() {
   if (!running) return;
 
@@ -368,14 +324,12 @@ function stop() {
   renderButtons();
 }
 
-// -------------------------------------
 // イベント
-// -------------------------------------
-
 input.addEventListener("input", applyInput);
 startButton.addEventListener("click", start);
 stopButton.addEventListener("click", stop);
 
+// 初期表示
 applyInput();
 timerDisplay.textContent = remaining;
 renderButtons();
