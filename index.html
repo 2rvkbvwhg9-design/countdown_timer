@@ -5,204 +5,72 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shot Clock Timer</title>
-
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;background:#101318;color:#f5f5f5;
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",
+  "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  display:flex;justify-content:center;align-items:center;padding:20px
 }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #101318;
-  color: #f5f5f5;
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue",
-    "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
+.container{
+  width:100%;max-width:460px;text-align:center;background:#1b2029;
+  border:1px solid #343b48;border-radius:22px;padding:30px 22px;
+  box-shadow:0 15px 40px rgba(0,0,0,.35)
 }
-
-.container {
-  width: 100%;
-  max-width: 460px;
-  text-align: center;
-  background: #1b2029;
-  border: 1px solid #343b48;
-  border-radius: 22px;
-  padding: 30px 22px;
-  box-shadow: 0 15px 40px rgba(0,0,0,.35);
+h1{font-size:25px;letter-spacing:1px;margin:0 0 8px}
+.version{color:#788397;font-size:12px;margin-bottom:28px}
+.setting-label{color:#aeb8c8;font-size:14px;margin-bottom:10px}
+.input-area{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:26px}
+input{
+  width:120px;background:#111720;color:white;border:2px solid #46536a;
+  border-radius:12px;padding:12px;text-align:center;font-size:28px;
+  font-weight:bold;outline:none
 }
-
-h1 {
-  font-size: 25px;
-  letter-spacing: 1px;
-  margin: 0 0 8px;
+input:focus{border-color:#58a6ff}
+input:disabled{opacity:.65}
+.unit{color:#c4ccda;font-size:17px}
+.error{color:#ff6868;font-size:13px;min-height:20px;margin-top:-18px;margin-bottom:15px}
+.timer{
+  font-size:clamp(82px,24vw,120px);font-weight:700;
+  font-variant-numeric:tabular-nums;line-height:1.15;
+  margin:15px 0 10px;letter-spacing:-3px
 }
-
-.version {
-  color: #788397;
-  font-size: 12px;
-  margin-bottom: 28px;
+.timer-label{color:#9ba8bb;font-size:13px;letter-spacing:2px;margin-bottom:22px}
+.message{color:#c2ccda;min-height:25px;font-size:14px;margin-bottom:22px}
+.buttons{display:flex;gap:12px}
+button{
+  flex:1;border:none;border-radius:12px;padding:16px 10px;
+  font-size:18px;font-weight:bold;cursor:pointer;
+  transition:opacity .15s,transform .1s
 }
-
-.setting-label {
-  color: #aeb8c8;
-  font-size: 14px;
-  margin-bottom: 10px;
-}
-
-.input-area {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 26px;
-}
-
-input {
-  width: 120px;
-  background: #111720;
-  color: white;
-  border: 2px solid #46536a;
-  border-radius: 12px;
-  padding: 12px;
-  text-align: center;
-  font-size: 28px;
-  font-weight: bold;
-  outline: none;
-}
-
-input:focus {
-  border-color: #58a6ff;
-}
-
-input:disabled {
-  opacity: .65;
-}
-
-.unit {
-  color: #c4ccda;
-  font-size: 17px;
-}
-
-.error {
-  color: #ff6868;
-  font-size: 13px;
-  min-height: 20px;
-  margin-top: -18px;
-  margin-bottom: 15px;
-}
-
-.timer {
-  font-size: clamp(82px, 24vw, 120px);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-  margin: 15px 0 10px;
-  letter-spacing: -3px;
-}
-
-.timer-label {
-  color: #9ba8bb;
-  font-size: 13px;
-  letter-spacing: 2px;
-  margin-bottom: 22px;
-}
-
-.message {
-  color: #c2ccda;
-  min-height: 25px;
-  font-size: 14px;
-  margin-bottom: 22px;
-}
-
-.buttons {
-  display: flex;
-  gap: 12px;
-}
-
-button {
-  flex: 1;
-  border: none;
-  border-radius: 12px;
-  padding: 16px 10px;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: opacity .15s, transform .1s;
-}
-
-button:active {
-  transform: scale(.98);
-}
-
-button:disabled {
-  opacity: .35;
-  cursor: not-allowed;
-}
-
-#start {
-  background: #2687f5;
-  color: white;
-}
-
-#stop {
-  background: #414b5b;
-  color: white;
-}
-
-.note {
-  color: #778397;
-  font-size: 12px;
-  line-height: 1.7;
-  margin-top: 24px;
-}
-
-@media (max-width: 360px) {
-  .container {
-    padding: 25px 16px;
-  }
-
-  h1 {
-    font-size: 22px;
-  }
+button:active{transform:scale(.98)}
+button:disabled{opacity:.35;cursor:not-allowed}
+#start{background:#2687f5;color:white}
+#stop{background:#414b5b;color:white}
+.note{color:#778397;font-size:12px;line-height:1.7;margin-top:24px}
+@media(max-width:360px){
+  .container{padding:25px 16px}
+  h1{font-size:22px}
 }
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
   <h1>Shot Clock Timer</h1>
-  <div class="version">Version 1.3.0</div>
+  <div class="version">Version 1.4.0</div>
 
   <div class="setting-label">計測時間を設定</div>
-
   <div class="input-area">
-    <input
-      id="durationInput"
-      type="number"
-      inputmode="numeric"
-      min="11"
-      max="59"
-      step="1"
-      value="30"
-      aria-label="計測時間"
-    >
+    <input id="durationInput" type="number" inputmode="numeric"
+      min="11" max="59" step="1" value="30" aria-label="計測時間">
     <span class="unit">秒</span>
   </div>
 
   <div class="error" id="error"></div>
-
   <div class="timer" id="timer">30</div>
   <div class="timer-label">SECONDS</div>
-
-  <div class="message" id="message">
-    スタートボタンを押してください
-  </div>
+  <div class="message" id="message">スタートボタンを押してください</div>
 
   <div class="buttons">
     <button id="start">スタート</button>
@@ -214,18 +82,12 @@ button:disabled {
     設定時間の50%経過時に通知音<br>
     残り5秒から音声カウントダウン
   </div>
-
 </div>
 
 <script>
 "use strict";
 
-// =====================================
-// 要素・変数
-// =====================================
-
-const $ = (id) => document.getElementById(id);
-
+const $ = id => document.getElementById(id);
 const input = $("durationInput");
 const timerDisplay = $("timer");
 const message = $("message");
@@ -235,88 +97,61 @@ const stopButton = $("stop");
 
 let duration = 30;
 let remaining = 30;
-
 let running = false;
 let finished = false;
-
 let startTime = 0;
 let endTime = 0;
-
 let raf = null;
-
 let middleSoundPlayed = false;
 let countdownStarted = false;
-
 let audioContext = null;
 let speechSequenceId = 0;
 
-
-// =====================================
-// 入力値チェック
-// =====================================
+// -------------------------------------
+// 入力チェック
+// -------------------------------------
 
 function validate(value) {
-  if (value.trim() === "") {
-    return "秒数を入力してください";
-  }
-
-  if (!/^\d+$/.test(value)) {
-    return "整数で入力してください";
-  }
+  if (value.trim() === "") return "秒数を入力してください";
+  if (!/^\d+$/.test(value)) return "整数で入力してください";
 
   const number = Number(value);
-
   if (number < 11 || number > 59) {
     return "11〜59秒で入力してください";
   }
-
   return "";
 }
 
-
 function applyInput() {
   const validationError = validate(input.value);
-
   error.textContent = validationError;
 
   if (!validationError && !running) {
     duration = Number(input.value);
     remaining = duration;
     finished = false;
-
     timerDisplay.textContent = remaining;
     message.textContent = "スタートボタンを押してください";
   }
-
   renderButtons();
 }
 
-
-// =====================================
-// ボタン状態
-// =====================================
-
 function renderButtons() {
   const validationError = validate(input.value);
-
   startButton.disabled = running || !!validationError;
   stopButton.disabled = !running;
-
   input.disabled = running;
 }
 
-
-// =====================================
-// Web Audio初期化
-// =====================================
+// -------------------------------------
+// 音声コンテキスト
+// -------------------------------------
 
 function getAudioContext() {
   const AudioContextClass =
     window.AudioContext || window.webkitAudioContext;
 
-  if (!AudioContextClass) {
-    return null;
-  }
+  if (!AudioContextClass) return null;
 
   if (!audioContext) {
     audioContext = new AudioContextClass();
@@ -325,24 +160,20 @@ function getAudioContext() {
   if (audioContext.state === "suspended") {
     audioContext.resume();
   }
-
   return audioContext;
 }
 
+// -------------------------------------
+// 電子音
+// -------------------------------------
 
-// =====================================
-// 電子音の生成
-// =====================================
-
-function playTone(frequency, startDelay, durationMs, volume = 0.8) {
+function playTone(frequency, delay, durationMs, volume = 0.9) {
   const ctx = getAudioContext();
-
   if (!ctx) return;
 
   const oscillator = ctx.createOscillator();
   const gain = ctx.createGain();
-
-  const startAt = ctx.currentTime + startDelay;
+  const startAt = ctx.currentTime + delay;
   const endAt = startAt + durationMs / 1000;
 
   oscillator.type = "sine";
@@ -355,35 +186,19 @@ function playTone(frequency, startDelay, durationMs, volume = 0.8) {
 
   oscillator.connect(gain);
   gain.connect(ctx.destination);
-
   oscillator.start(startAt);
   oscillator.stop(endAt);
 }
-
-
-// =====================================
-// スタート音：880Hz → 1175Hz
-// =====================================
 
 function startSound() {
   playTone(880, 0, 220, 0.9);
   playTone(1175, 0.27, 280, 0.9);
 }
 
-
-// =====================================
-// 中間通知音：1100Hz → 1450Hz
-// =====================================
-
 function middleSound() {
   playTone(1100, 0, 220, 0.95);
   playTone(1450, 0.28, 280, 0.95);
 }
-
-
-// =====================================
-// 終了音：880Hz → 1175Hz → 880Hz
-// =====================================
 
 function finishSound() {
   playTone(880, 0, 220, 1);
@@ -391,11 +206,27 @@ function finishSound() {
   playTone(880, 0.56, 350, 1);
 }
 
+// -------------------------------------
+// iPhone Safari向け音声の事前有効化
+// スタートボタンのタップ中に実行する
+// -------------------------------------
 
-// =====================================
-// 音声読み上げ
-// 1つずつ読み上げ、終了後に次の数字へ
-// =====================================
+function unlockSpeech() {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const silentUtterance = new SpeechSynthesisUtterance(" ");
+  silentUtterance.lang = "ja-JP";
+  silentUtterance.volume = 0;
+
+  // 空白の読み上げをユーザー操作中に登録
+  window.speechSynthesis.speak(silentUtterance);
+}
+
+// -------------------------------------
+// 5、4、3、2、1の読み上げ
+// -------------------------------------
 
 function speakCountdown() {
   if (!("speechSynthesis" in window)) {
@@ -403,77 +234,68 @@ function speakCountdown() {
     return;
   }
 
-  // 前回の読み上げを無効化
-  speechSequenceId++;
-  const currentSequence = speechSequenceId;
-
-  window.speechSynthesis.cancel();
-
+  const sequence = ++speechSequenceId;
   const numbers = ["5", "4", "3", "2", "1"];
   let index = 0;
 
   function speakNext() {
-    if (currentSequence !== speechSequenceId) return;
-    if (!running) return;
+    if (sequence !== speechSequenceId || !running) return;
     if (index >= numbers.length) return;
 
-    const utterance =
-      new SpeechSynthesisUtterance(numbers[index]);
-
+    const utterance = new SpeechSynthesisUtterance(numbers[index]);
     utterance.lang = "ja-JP";
     utterance.rate = 1.35;
     utterance.pitch = 1.05;
     utterance.volume = 1;
 
-    // 利用可能な日本語音声があれば選択
     const voices = window.speechSynthesis.getVoices();
     const japaneseVoice = voices.find(voice =>
-      voice.lang &&
-      voice.lang.toLowerCase().startsWith("ja")
+      voice.lang && voice.lang.toLowerCase().startsWith("ja")
     );
 
     if (japaneseVoice) {
       utterance.voice = japaneseVoice;
     }
 
-    utterance.onend = function() {
-      if (currentSequence !== speechSequenceId) return;
+    let advanced = false;
+
+    function advance() {
+      if (advanced) return;
+      advanced = true;
+
+      if (sequence !== speechSequenceId) return;
 
       index++;
-
       if (index < numbers.length) {
-        // 次の数字を順番に読み上げる
-        setTimeout(speakNext, 80);
+        setTimeout(speakNext, 100);
       }
-    };
+    }
+
+    utterance.onend = advance;
 
     utterance.onerror = function(event) {
-      console.warn("音声読み上げエラー:", event.error);
+      console.warn("読み上げエラー:", event.error);
+      advance();
     };
 
     window.speechSynthesis.speak(utterance);
   }
 
+  // Safariで停止状態になっている場合に再開を要求
+  window.speechSynthesis.resume();
   speakNext();
 }
 
-
-// =====================================
-// 読み上げ停止
-// =====================================
-
 function cancelCountdownSpeech() {
   speechSequenceId++;
-
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
 }
 
-
-// =====================================
-// 終了処理
-// =====================================
+// -------------------------------------
+// 終了
+// -------------------------------------
 
 function finish() {
   if (!running) return;
@@ -483,60 +305,44 @@ function finish() {
 
   cancelAnimationFrame(raf);
   raf = null;
-
   cancelCountdownSpeech();
 
-  // 終了後は設定秒数に戻す
   remaining = duration;
   timerDisplay.textContent = remaining;
-
-  message.textContent =
-    "終了しました。スタートで次の計測";
+  message.textContent = "終了しました。スタートで次の計測";
 
   finishSound();
-
   renderButtons();
 }
 
-
-// =====================================
+// -------------------------------------
 // タイマー更新
-// =====================================
+// -------------------------------------
 
 function tick() {
   if (!running) return;
 
   const now = performance.now();
-
   const left = Math.max(0, (endTime - now) / 1000);
 
   remaining = Math.ceil(left);
   timerDisplay.textContent = remaining;
 
-  // 50%経過時の通知
   const elapsed = now - startTime;
   const halfTime = duration * 500;
 
   if (!middleSoundPlayed && elapsed >= halfTime) {
     middleSoundPlayed = true;
-
     middleSound();
     message.textContent = "中間通知";
   }
 
-  // 残り5秒になったら読み上げ開始
-  if (
-    !countdownStarted &&
-    remaining <= 5 &&
-    remaining > 0
-  ) {
+  if (!countdownStarted && remaining <= 5 && remaining > 0) {
     countdownStarted = true;
     message.textContent = "残り5秒";
-
     speakCountdown();
   }
 
-  // 0秒で終了
   if (left <= 0) {
     finish();
     return;
@@ -545,16 +351,14 @@ function tick() {
   raf = requestAnimationFrame(tick);
 }
 
-
-// =====================================
+// -------------------------------------
 // スタート
-// =====================================
+// -------------------------------------
 
 function start() {
   if (running) return;
 
   const validationError = validate(input.value);
-
   if (validationError) {
     error.textContent = validationError;
     return;
@@ -562,19 +366,18 @@ function start() {
 
   duration = Number(input.value);
 
-  // 終了後は設定秒数から再開
   if (finished || remaining <= 0) {
     remaining = duration;
   }
 
+  // ここはボタンのタップ操作中に実行する
+  cancelAnimationFrame(raf);
   cancelCountdownSpeech();
-
-  // ユーザー操作中に音声出力を初期化
   getAudioContext();
+  unlockSpeech();
 
   running = true;
   finished = false;
-
   middleSoundPlayed = false;
   countdownStarted = false;
 
@@ -582,66 +385,48 @@ function start() {
   endTime = startTime + remaining * 1000;
 
   message.textContent = "計測中";
-
   timerDisplay.textContent = remaining;
 
   renderButtons();
-
-  // スタート音
   startSound();
 
-  cancelAnimationFrame(raf);
   raf = requestAnimationFrame(tick);
 }
 
-
-// =====================================
+// -------------------------------------
 // ストップ
-// =====================================
+// -------------------------------------
 
 function stop() {
   if (!running) return;
 
   running = false;
-
   cancelAnimationFrame(raf);
   raf = null;
 
   cancelCountdownSpeech();
 
-  // 停止時は設定秒数へ戻す
   remaining = duration;
   finished = false;
-
   middleSoundPlayed = false;
   countdownStarted = false;
 
   timerDisplay.textContent = remaining;
   message.textContent = "停止しました";
-
   renderButtons();
 }
 
-
-// =====================================
-// イベント登録
-// =====================================
+// -------------------------------------
+// イベント
+// -------------------------------------
 
 input.addEventListener("input", applyInput);
-
 startButton.addEventListener("click", start);
 stopButton.addEventListener("click", stop);
-
-
-// =====================================
-// 初期表示
-// =====================================
 
 applyInput();
 timerDisplay.textContent = remaining;
 renderButtons();
-
 </script>
-
 </body>
 </html>
