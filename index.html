@@ -58,7 +58,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <body>
 <div class="container">
   <h1>Shot Clock Timer</h1>
-  <div class="version">Version 1.4.0</div>
+  <div class="version">Version 1.5.0</div>
 
   <div class="setting-label">計測時間を設定</div>
   <div class="input-area">
@@ -80,7 +80,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
   <div class="note">
     設定可能時間：11〜59秒<br>
     設定時間の50%経過時に通知音<br>
-    残り5秒から音声カウントダウン
+    残り5秒から毎秒カウントダウン音
   </div>
 </div>
 
@@ -99,13 +99,14 @@ let duration = 30;
 let remaining = 30;
 let running = false;
 let finished = false;
+
 let startTime = 0;
 let endTime = 0;
 let raf = null;
+
 let middleSoundPlayed = false;
-let countdownStarted = false;
+let lastCountdownSecond = null;
 let audioContext = null;
-let speechSequenceId = 0;
 
 // -------------------------------------
 // 入力チェック
@@ -133,6 +134,7 @@ function applyInput() {
     timerDisplay.textContent = remaining;
     message.textContent = "スタートボタンを押してください";
   }
+
   renderButtons();
 }
 
@@ -144,7 +146,7 @@ function renderButtons() {
 }
 
 // -------------------------------------
-// 音声コンテキスト
+// Web Audio
 // -------------------------------------
 
 function getAudioContext() {
@@ -160,6 +162,7 @@ function getAudioContext() {
   if (audioContext.state === "suspended") {
     audioContext.resume();
   }
+
   return audioContext;
 }
 
@@ -173,6 +176,7 @@ function playTone(frequency, delay, durationMs, volume = 0.9) {
 
   const oscillator = ctx.createOscillator();
   const gain = ctx.createGain();
+
   const startAt = ctx.currentTime + delay;
   const endAt = startAt + durationMs / 1000;
 
@@ -186,19 +190,50 @@ function playTone(frequency, delay, durationMs, volume = 0.9) {
 
   oscillator.connect(gain);
   gain.connect(ctx.destination);
+
   oscillator.start(startAt);
   oscillator.stop(endAt);
 }
+
+// -------------------------------------
+// スタート音
+// -------------------------------------
 
 function startSound() {
   playTone(880, 0, 220, 0.9);
   playTone(1175, 0.27, 280, 0.9);
 }
 
+// -------------------------------------
+// 中間通知音
+// -------------------------------------
+
 function middleSound() {
   playTone(1100, 0, 220, 0.95);
   playTone(1450, 0.28, 280, 0.95);
 }
+
+// -------------------------------------
+// 残り5秒〜1秒のカウントダウン音
+// 秒数に合わせて毎秒1回
+// -------------------------------------
+
+function countdownSound(second) {
+  // 残り5〜1秒で音の高さを少しずつ上げる
+  const frequencies = {
+    5: 700,
+    4: 780,
+    3: 860,
+    2: 940,
+    1: 1050
+  };
+
+  playTone(frequencies[second], 0, 180, 1);
+}
+
+// -------------------------------------
+// 終了音
+// -------------------------------------
 
 function finishSound() {
   playTone(880, 0, 220, 1);
@@ -207,94 +242,7 @@ function finishSound() {
 }
 
 // -------------------------------------
-// iPhone Safari向け音声の事前有効化
-// スタートボタンのタップ中に実行する
-// -------------------------------------
-
-function unlockSpeech() {
-  if (!("speechSynthesis" in window)) return;
-
-  window.speechSynthesis.cancel();
-
-  const silentUtterance = new SpeechSynthesisUtterance(" ");
-  silentUtterance.lang = "ja-JP";
-  silentUtterance.volume = 0;
-
-  // 空白の読み上げをユーザー操作中に登録
-  window.speechSynthesis.speak(silentUtterance);
-}
-
-// -------------------------------------
-// 5、4、3、2、1の読み上げ
-// -------------------------------------
-
-function speakCountdown() {
-  if (!("speechSynthesis" in window)) {
-    message.textContent = "音声読み上げに対応していません";
-    return;
-  }
-
-  const sequence = ++speechSequenceId;
-  const numbers = ["5", "4", "3", "2", "1"];
-  let index = 0;
-
-  function speakNext() {
-    if (sequence !== speechSequenceId || !running) return;
-    if (index >= numbers.length) return;
-
-    const utterance = new SpeechSynthesisUtterance(numbers[index]);
-    utterance.lang = "ja-JP";
-    utterance.rate = 1.35;
-    utterance.pitch = 1.05;
-    utterance.volume = 1;
-
-    const voices = window.speechSynthesis.getVoices();
-    const japaneseVoice = voices.find(voice =>
-      voice.lang && voice.lang.toLowerCase().startsWith("ja")
-    );
-
-    if (japaneseVoice) {
-      utterance.voice = japaneseVoice;
-    }
-
-    let advanced = false;
-
-    function advance() {
-      if (advanced) return;
-      advanced = true;
-
-      if (sequence !== speechSequenceId) return;
-
-      index++;
-      if (index < numbers.length) {
-        setTimeout(speakNext, 100);
-      }
-    }
-
-    utterance.onend = advance;
-
-    utterance.onerror = function(event) {
-      console.warn("読み上げエラー:", event.error);
-      advance();
-    };
-
-    window.speechSynthesis.speak(utterance);
-  }
-
-  // Safariで停止状態になっている場合に再開を要求
-  window.speechSynthesis.resume();
-  speakNext();
-}
-
-function cancelCountdownSpeech() {
-  speechSequenceId++;
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
-}
-
-// -------------------------------------
-// 終了
+// 終了処理
 // -------------------------------------
 
 function finish() {
@@ -305,10 +253,10 @@ function finish() {
 
   cancelAnimationFrame(raf);
   raf = null;
-  cancelCountdownSpeech();
 
   remaining = duration;
   timerDisplay.textContent = remaining;
+
   message.textContent = "終了しました。スタートで次の計測";
 
   finishSound();
@@ -328,6 +276,7 @@ function tick() {
   remaining = Math.ceil(left);
   timerDisplay.textContent = remaining;
 
+  // 50%経過時の通知
   const elapsed = now - startTime;
   const halfTime = duration * 500;
 
@@ -337,12 +286,16 @@ function tick() {
     message.textContent = "中間通知";
   }
 
-  if (!countdownStarted && remaining <= 5 && remaining > 0) {
-    countdownStarted = true;
-    message.textContent = "残り5秒";
-    speakCountdown();
+  // 残り5〜1秒の音
+  if (remaining <= 5 && remaining >= 1) {
+    if (remaining !== lastCountdownSecond) {
+      lastCountdownSecond = remaining;
+      countdownSound(remaining);
+      message.textContent = "残り " + remaining + " 秒";
+    }
   }
 
+  // 0秒で終了
   if (left <= 0) {
     finish();
     return;
@@ -370,16 +323,13 @@ function start() {
     remaining = duration;
   }
 
-  // ここはボタンのタップ操作中に実行する
-  cancelAnimationFrame(raf);
-  cancelCountdownSpeech();
   getAudioContext();
-  unlockSpeech();
 
   running = true;
   finished = false;
+
   middleSoundPlayed = false;
-  countdownStarted = false;
+  lastCountdownSecond = null;
 
   startTime = performance.now();
   endTime = startTime + remaining * 1000;
@@ -390,6 +340,7 @@ function start() {
   renderButtons();
   startSound();
 
+  cancelAnimationFrame(raf);
   raf = requestAnimationFrame(tick);
 }
 
@@ -401,18 +352,19 @@ function stop() {
   if (!running) return;
 
   running = false;
+
   cancelAnimationFrame(raf);
   raf = null;
 
-  cancelCountdownSpeech();
-
   remaining = duration;
   finished = false;
+
   middleSoundPlayed = false;
-  countdownStarted = false;
+  lastCountdownSecond = null;
 
   timerDisplay.textContent = remaining;
   message.textContent = "停止しました";
+
   renderButtons();
 }
 
